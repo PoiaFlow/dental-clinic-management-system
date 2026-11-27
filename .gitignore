@@ -1,31 +1,69 @@
-/vendor/
-node_modules/
-npm-debug.log
-yarn-error.log
 
-# Laravel 4 specific
-bootstrap/compiled.php
-app/storage/
+# Dependencies
+/vendor
+/node_modules
 
-# Laravel 5 & Lumen specific
-public/storage
-public/hot
-
-# Laravel 5 & Lumen specific with changed public path
-public_html/storage
-public_html/hot
-
-storage/*.key
+# Environment files (NEVER PUSH THESE)
 .env
+.env.backup
+.env.production
+
+# Laravel
+/public/build
+/public/hot
+/public/storage
+/storage/*.key
+/storage/pail
+/bootstrap/ssr
+
+# PHPUnit
+.phpunit.cache
+.phpunit.result.cache
+
+# Laravel Homestead
 Homestead.yaml
 Homestead.json
 /.vagrant
-.phpunit.result.cache
-/.phpunit.cache
 
-/public/build
-/storage/pail
-.env.backup
-.env.production
+# Logs
+npm-debug.log
+yarn-error.log
+
+# IDEs and editors
+/.fleet
+/.idea
+/.nova
+/.vscode
+/.zed
+/.cursor
+
+# Other tools
+/.agents
+/.amp
+/.claude
+/.codex
+/.factory
+/.grok
+/.junie
+/.kiro
+/.pi
+/.mcp.json
+
+# Generated files
+/resources/js/actions
+/resources/js/routes
+/resources/js/wayfinder
+
+# Other
+.DS_Store
 .phpactor.json
 auth.json
+boost.json
+opencode.json
+opencode.jsonc
+AGENTS.md
+CLAUDE.md
+
+# Compiled Laravel files
+/bootstrap/compiled.php
+/app/storage
