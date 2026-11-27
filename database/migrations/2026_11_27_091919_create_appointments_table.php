@@ -13,7 +13,24 @@ return new class extends Migration
     {
         Schema::create('appointments', function (Blueprint $table) {
             $table->id();
+
+            $table->foreignId('patient_id')
+                  ->constrained('patients')
+                  ->cascadeOnDelete();
+
+            $table->dateTime('start_at');
+            $table->dateTime('end_at');
+
+            $table->string('status')->default('scheduled');
+
+            $table->text('notes')->nullable();
+
             $table->timestamps();
+
+            $table->index(['start_at', 'end_at']);
+
+            $table->timestamps();
+            $table->softDeletes();
         });
     }
 

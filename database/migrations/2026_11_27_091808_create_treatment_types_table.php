@@ -13,7 +13,15 @@ return new class extends Migration
     {
         Schema::create('treatment_types', function (Blueprint $table) {
             $table->id();
+
+            $table->string('name');
+            $table->decimal('default_cost', 10, 2)->default(0);
+
+            $table->text('description')->nullable();
+            $table->text('notes')->nullable();
+
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

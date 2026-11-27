@@ -13,7 +13,20 @@ return new class extends Migration
     {
         Schema::create('dental_cases', function (Blueprint $table) {
             $table->id();
+
+            $table->foreignId('patient_id')
+                  ->constrained('patients')
+                  ->cascadeOnDelete();
+
+            $table->text('problem_description')->nullable();
+            $table->text('diagnosis')->nullable();
+
+            $table->date('case_date');
+
+            $table->text('notes')->nullable();
+
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 

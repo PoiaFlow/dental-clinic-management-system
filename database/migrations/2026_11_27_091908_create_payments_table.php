@@ -13,6 +13,19 @@ return new class extends Migration
     {
         Schema::create('payments', function (Blueprint $table) {
             $table->id();
+
+            $table->foreignId('dental_case_id')
+                  ->constrained('dental_cases')
+                  ->cascadeOnDelete();
+
+            $table->decimal('amount', 10, 2);
+
+            $table->dateTime('payment_date');
+
+            $table->string('payment_method')->nullable();
+
+            $table->text('notes')->nullable();
+
             $table->timestamps();
         });
     }

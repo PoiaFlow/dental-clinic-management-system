@@ -13,7 +13,22 @@ return new class extends Migration
     {
         Schema::create('case_extra_charges', function (Blueprint $table) {
             $table->id();
+
+             $table->foreignId('dental_case_id')
+                  ->constrained('dental_cases')
+                  ->cascadeOnDelete();
+
+            $table->string('description');
+
+            $table->unsignedInteger('quantity')->default(1);
+            $table->decimal('unit_cost', 10, 2);
+
+            $table->date('charge_date');
+
+            $table->text('notes')->nullable();
+
             $table->timestamps();
+            $table->softDeletes();
         });
     }
 
