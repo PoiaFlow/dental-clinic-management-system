@@ -6,17 +6,14 @@ use Illuminate\Support\Facades\Schema;
 
 return new class extends Migration
 {
-    /**
-     * Run the migrations.
-     */
     public function up(): void
     {
         Schema::create('payments', function (Blueprint $table) {
             $table->id();
 
             $table->foreignId('dental_case_id')
-                  ->constrained('dental_cases')
-                  ->cascadeOnDelete();
+                ->constrained('dental_cases')
+                ->cascadeOnDelete();
 
             $table->decimal('amount', 10, 2);
 
@@ -26,13 +23,17 @@ return new class extends Migration
 
             $table->text('notes')->nullable();
 
+            // Payment correction fields
+            $table->string('status', 20)->default('recorded');
+
+            $table->dateTime('voided_at')->nullable();
+
+            $table->text('void_reason')->nullable();
+
             $table->timestamps();
         });
     }
 
-    /**
-     * Reverse the migrations.
-     */
     public function down(): void
     {
         Schema::dropIfExists('payments');

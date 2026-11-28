@@ -16,7 +16,7 @@ return new class extends Migration
 
             $table->foreignId('patient_id')
                   ->constrained('patients')
-                  ->cascadeOnDelete();
+                  ->restrictOnDelete();
 
             $table->dateTime('start_at');
             $table->dateTime('end_at');

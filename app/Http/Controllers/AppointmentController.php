@@ -2,63 +2,138 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Appointment;
+use App\Models\Patient;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
+use Inertia\Inertia;
 
 class AppointmentController extends Controller
 {
-    /**
-     * Display a listing of the resource.
-     */
-    public function index()
+    public function index(Request $request)
     {
-        //
+        $search = $request->input('search');
+
+        $appointments = Appointment::with('patient')
+            ->when($search, function ($query) use ($search) {
+                $query->whereHas('patient', function ($patientQuery) use ($search) {
+                    $patientQuery->where('first_name', 'like', "%{$search}%")
+                        ->orWhere('last_name', 'like', "%{$search}%")
+                        ->orWhere('phone', 'like', "%{$search}%");
+                });
+            })
+            ->orderBy('start_at')
+            ->paginate(10)
+            ->withQueryString();
+
+        return Inertia::render('Appointments/Index', [
+            'appointments' => $appointments,
+            'filters' => [
+                'search' => $search,
+            ],
+        ]);
     }
 
-    /**
-     * Show the form for creating a new resource.
-     */
     public function create()
     {
-        //
+        return Inertia::render('Appointments/Create', [
+            'patients' => Patient::query()
+                ->select('id', 'first_name', 'last_name', 'phone')
+                ->orderBy('first_name')
+                ->get(),
+        ]);
     }
 
-    /**
-     * Store a newly created resource in storage.
-     */
     public function store(Request $request)
     {
-        //
+        $data = $this->validateAppointment($request);
+
+        $this->ensureNoOverlap($data);
+
+        Appointment::create($data);
+
+        return redirect()
+            ->route('appointments.index')
+            ->with('success', 'Appointment created successfully.');
     }
 
-    /**
-     * Display the specified resource.
-     */
-    public function show(string $id)
+    public function show(Appointment $appointment)
     {
-        //
+        $appointment->load('patient');
+
+        return Inertia::render('Appointments/Show', [
+            'appointment' => $appointment,
+        ]);
     }
 
-    /**
-     * Show the form for editing the specified resource.
-     */
-    public function edit(string $id)
+    public function edit(Appointment $appointment)
     {
-        //
+        $appointment->load('patient');
+
+        return Inertia::render('Appointments/Edit', [
+            'appointment' => $appointment,
+            'patients' => Patient::query()
+                ->select('id', 'first_name', 'last_name', 'phone')
+                ->orderBy('first_name')
+                ->get(),
+        ]);
     }
 
-    /**
-     * Update the specified resource in storage.
-     */
-    public function update(Request $request, string $id)
+    public function update(Request $request, Appointment $appointment)
     {
-        //
+        $data = $this->validateAppointment($request);
+
+        $this->ensureNoOverlap($data, $appointment);
+
+        $appointment->update($data);
+
+        return redirect()
+            ->route('appointments.index')
+            ->with('success', 'Appointment updated successfully.');
     }
 
-    /**
-     * Remove the specified resource from storage.
-     */
-    public function destroy(string $id)
+    public function destroy(Appointment $appointment)
     {
-        //
+        $appointment->delete();
+
+        return redirect()
+            ->route('appointments.index')
+            ->with('success', 'Appointment deleted successfully.');
+    }
+
+    private function validateAppointment(Request $request): array
+    {
+        return $request->validate([
+            'patient_id' => ['required', 'integer', Rule::exists('patients', 'id')->whereNull('deleted_at') ],
+            'start_at' => ['required','date'],
+            'end_at' => ['required','date','after:start_at'],
+            'status' => ['required',Rule::in(['scheduled','completed','cancelled','no_show'])],
+            'notes' => ['nullable','string'],
+        ]);
+    }
+
+    private function ensureNoOverlap(array $data, ?Appointment $appointment = null): void 
+    {
+        // Cancelled appointments do not block a time slot.
+        if ($data['status'] === 'cancelled') {
+            return;
+        }
+
+        $query = Appointment::query()
+            ->where('status', '!=', 'cancelled')
+            ->where('start_at', '<', $data['end_at'])
+            ->where('end_at', '>', $data['start_at']);
+
+        // When updating, don't compare the appointment with itself.
+        if ($appointment) {
+            $query->where('id', '!=', $appointment->id);
+        }
+
+        if ($query->exists()) {
+            abort(
+                422,
+                'This time slot is already occupied by another appointment.'
+            );
+        }
     }
 }
