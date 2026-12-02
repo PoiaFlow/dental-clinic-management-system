@@ -22,7 +22,12 @@ const adminPages = new Set([
 ]);
 
 void createInertiaApp({
-    title: (title) => (title ? `${title} - ${appName}` : appName),
+    title: (title, page) => {
+        const systemName =
+            typeof page.props.name === 'string' ? page.props.name : appName;
+
+        return title ? `${title} - ${systemName}` : systemName;
+    },
     resolve: async (name) => {
         const page = pages[`./pages/${name}.tsx`];
 
