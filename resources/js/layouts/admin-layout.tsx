@@ -1,11 +1,9 @@
 import { useState, type ReactNode } from 'react';
 import AdminHeader from '@/layouts/admin-header';
 import AdminSidebar from '@/layouts/admin-sidebar';
-import { useFlashToast } from '@/hooks/use-flash-toast';
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
     const [mobileOpen, setMobileOpen] = useState(false);
-    useFlashToast();
 
     return (
         <div className="relative flex h-dvh overflow-hidden bg-neutral-50 dark:bg-neutral-950">

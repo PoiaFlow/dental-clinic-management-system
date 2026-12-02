@@ -5,15 +5,27 @@ import type { FlashToast } from '@/types/ui';
 
 export function useFlashToast(): void {
     useEffect(() => {
-        return router.on('flash', (event) => {
-            const flash = (event as CustomEvent).detail?.flash;
-            const data = flash?.toast as FlashToast | undefined;
-
-            if (!data) {
-                return;
+        const showToast = (data: FlashToast | undefined): void => {
+            if (data) {
+                toast[data.type](data.message);
             }
+        };
 
-            toast[data.type](data.message);
+        const removeFlashListener = router.on('flash', (event) => {
+            const flash = (event as CustomEvent).detail?.flash;
+            showToast(flash?.toast as FlashToast | undefined);
         });
+
+        const removeSuccessListener = router.on('success', (event) => {
+            const props = event.detail.page.props as {
+                flash?: { toast?: FlashToast };
+            };
+            showToast(props.flash?.toast);
+        });
+
+        return () => {
+            removeFlashListener();
+            removeSuccessListener();
+        };
     }, []);
 }
