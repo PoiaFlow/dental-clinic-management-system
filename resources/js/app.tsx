@@ -39,6 +39,7 @@ void createInertiaApp({
             case name.startsWith('auth/'):
                 return AuthLayout;
             case name.startsWith('settings/'):
+                return [AdminLayout, SettingsLayout];
             case name.startsWith('teams/'):
                 return [AppLayout, SettingsLayout];
             case adminPages.has(name):
