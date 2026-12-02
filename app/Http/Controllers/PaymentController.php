@@ -22,7 +22,10 @@ class PaymentController extends Controller
         $search = trim((string) $request->input('search', ''));
 
         $payments = Payment::query()
-            ->with('dentalCase.patient:id,first_name,last_name,phone')
+            ->with([
+                'dentalCase.patient:id,first_name,last_name,phone',
+                'refunds' => fn ($query) => $query->orderByDesc('refunded_at'),
+            ])
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
                     $query
@@ -43,6 +46,7 @@ class PaymentController extends Controller
 
         return Inertia::render('Payments/Index', [
             'payments' => $payments,
+            'dentalCases' => $this->getDentalCases(),
             'filters' => [
                 'search' => $search,
             ],
@@ -76,7 +80,7 @@ class PaymentController extends Controller
         $payment = Payment::create($validated);
 
         return redirect()
-            ->route('payments.show', $payment)
+            ->route('payments.index')
             ->with('success', 'Payment recorded successfully.');
     }
 
@@ -145,7 +149,7 @@ class PaymentController extends Controller
         });
 
         return redirect()
-            ->route('payments.show', $payment)
+            ->route('payments.index')
             ->with('success', 'Payment voided successfully.');
     }
 

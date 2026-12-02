@@ -15,7 +15,13 @@ class PatientController extends Controller
      */
     public function index(Request $request) : Response
     {
-        $patients = Patient :: query()
+        $patients = Patient::query()
+        ->with([
+            'appointments',
+            'dentalCases.toothTreatments.treatmentType',
+            'dentalCases.extraCharges',
+            'dentalCases.payments.refunds',
+        ])
         ->when($request->search, function ($query, $search) {
             $query->where(function ($query) use ($search) {
                 $query->where('first_name' , "like" , "%{$search}%")
@@ -69,6 +75,13 @@ class PatientController extends Controller
      */
     public function show(Patient $patient): Response
     {
+        $patient->load([
+            'appointments' => fn ($query) => $query->orderByDesc('start_at'),
+            'dentalCases.toothTreatments.treatmentType',
+            'dentalCases.extraCharges',
+            'dentalCases.payments.refunds',
+        ]);
+
         return Inertia :: render('Patients/Show' , [
             'patient' => $patient
         ]);

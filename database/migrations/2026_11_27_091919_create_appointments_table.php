@@ -29,7 +29,6 @@ return new class extends Migration
 
             $table->index(['start_at', 'end_at']);
 
-            $table->timestamps();
             $table->softDeletes();
         });
     }

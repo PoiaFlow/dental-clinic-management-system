@@ -24,7 +24,7 @@ class DentalCase extends Model
     protected function casts()
     {
         return [
-            'case_date' => 'date',
+            'case_date' => 'date:Y-m-d',
         ];
     }
 

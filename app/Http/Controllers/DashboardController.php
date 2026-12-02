@@ -98,10 +98,10 @@ class DashboardController extends Controller
                 'extraCharges',
                 'payments.refunds',
             ])
-            ->limit(100)
             ->get()
             ->map(function (DentalCase $dentalCase) {
                 $treatmentBalance = (float) $dentalCase->toothTreatments
+                    ->where('status', '!=', 'cancelled')
                     ->sum(fn ($treatment) => ((float) $treatment->cost - (float) $treatment->discount));
                 $extraCharges = (float) $dentalCase->extraCharges
                     ->sum(fn ($charge) => ((float) $charge->unit_cost * (int) $charge->quantity));

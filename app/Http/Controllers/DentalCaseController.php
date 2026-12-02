@@ -19,7 +19,12 @@ class DentalCaseController extends Controller
     {
         $search = trim((string) $request->input('search', ''));
         $dentalCases = DentalCase::query()
-            ->with('patient:id,first_name,last_name,phone')
+            ->with([
+                'patient:id,first_name,last_name,gender,date_of_birth,phone,address',
+                'toothTreatments.treatmentType:id,name',
+                'extraCharges',
+                'payments.refunds',
+            ])
             ->when($search !== '', function ($query) use ($search) {
                 $query->where(function ($query) use ($search) {
                     $query
@@ -40,6 +45,9 @@ class DentalCaseController extends Controller
 
             return Inertia ::render('DentalCases/Index',[
                 'dentalCases' => $dentalCases,
+                'patients' => Patient::query()
+                    ->orderBy('first_name')
+                    ->get(['id', 'first_name', 'last_name', 'phone']),
                 'filters' => [
                     'search' => $search,
                 ]
@@ -71,12 +79,12 @@ class DentalCaseController extends Controller
             'problem_description' => [ 'nullable', 'string'],
             'diagnosis' => [ 'nullable', 'string'],
             'case_date' => ['required' , 'date'],
-            'note' => [ 'nullable', 'string'],
+            'notes' => [ 'nullable', 'string'],
         ]);
         $dentalCase = DentalCase :: create($validated);
 
         return redirect()
-            ->route('dental-cases.show', $dentalCase)
+            ->route('dental-cases.index')
             ->with('success', 'Dental case created successfully.');
     }
 
@@ -86,7 +94,12 @@ class DentalCaseController extends Controller
     public function show(DentalCase  $dentalCase):Response
     {
 
-        $dentalCase->load('patient:id,first_name,last_name,phone');
+        $dentalCase->load([
+            'patient:id,first_name,last_name,gender,date_of_birth,phone,address',
+            'toothTreatments.treatmentType:id,name',
+            'extraCharges',
+            'payments.refunds',
+        ]);
         return Inertia ::render('DentalCases/Show',[
             'dentalCase' => $dentalCase
         ]);
@@ -118,12 +131,12 @@ class DentalCaseController extends Controller
             'problem_description' => [ 'nullable', 'string'],
             'diagnosis' => [ 'nullable', 'string'],
             'case_date' => ['required' , 'date'],
-            'note' => [ 'nullable', 'string'],
+            'notes' => [ 'nullable', 'string'],
         ]);
         $dentalCase ->update($validated);
 
         return redirect()
-            ->route('dental-cases.show', $dentalCase)
+            ->route('dental-cases.index')
             ->with('success', 'Dental case updated successfully.');
     }
 

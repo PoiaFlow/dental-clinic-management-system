@@ -72,7 +72,7 @@ class PaymentRefundController extends Controller
         });
 
         return redirect()
-            ->route('payments.show', $payment)
+            ->route('payments.index')
             ->with('success', 'Refund recorded successfully.');
     }
 

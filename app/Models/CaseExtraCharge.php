@@ -25,7 +25,7 @@ class CaseExtraCharge extends Model
         return [
             'quantity' => 'integer',
             'unit_cost' => 'decimal:2',
-            'charge_date' => 'date',
+            'charge_date' => 'date:Y-m-d',
         ];
     }
 

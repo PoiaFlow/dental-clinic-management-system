@@ -19,26 +19,32 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::get('/dashboard', DashboardController::class)
         ->name('dashboard');
 
-    Route::resource('patients', PatientController::class);
+    Route::resource('patients', PatientController::class)
+        ->except(['create', 'show', 'edit']);
 
-    Route::resource('treatment-types', TreatmentTypeController::class);
+    Route::resource('treatment-types', TreatmentTypeController::class)
+        ->except(['create', 'show', 'edit']);
 
-    Route::resource('dental-cases', DentalCaseController::class);
+    Route::resource('dental-cases', DentalCaseController::class)
+        ->except(['create', 'show', 'edit']);
 
-    Route::resource('case-tooth-treatments', CaseToothTreatmentController::class);
+    Route::resource('case-tooth-treatments', CaseToothTreatmentController::class)
+        ->except(['create', 'show', 'edit']);
 
-    Route::resource('case-extra-charges', CaseExtraChargeController::class);
+    Route::resource('case-extra-charges', CaseExtraChargeController::class)
+        ->except(['create', 'show', 'edit']);
 
     Route::resource('payments', PaymentController::class)
-        ->only(['index', 'create', 'store', 'show']);
+        ->only(['index', 'store']);
 
-    Route::post('payments/{payment}/refunds',[PaymentRefundController::class, 'store']
-    )->name('payments.refunds.store');
+    Route::post('payments/{payment}/refunds', [PaymentRefundController::class, 'store'])
+        ->name('payments.refunds.store');
 
     Route::post('payments/{payment}/void', [PaymentController::class, 'void']
     )->name('payments.void');
 
-    Route::resource('appointments', AppointmentController::class);
+    Route::resource('appointments', AppointmentController::class)
+        ->except(['create', 'show', 'edit']);
 
 });
 

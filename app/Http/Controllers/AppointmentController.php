@@ -6,6 +6,7 @@ use App\Models\Appointment;
 use App\Models\Patient;
 use Illuminate\Http\Request;
 use Illuminate\Validation\Rule;
+use Illuminate\Validation\ValidationException;
 use Inertia\Inertia;
 
 class AppointmentController extends Controller
@@ -28,6 +29,10 @@ class AppointmentController extends Controller
 
         return Inertia::render('Appointments/Index', [
             'appointments' => $appointments,
+            'patients' => Patient::query()
+                ->select('id', 'first_name', 'last_name', 'phone')
+                ->orderBy('first_name')
+                ->get(),
             'filters' => [
                 'search' => $search,
             ],
@@ -130,10 +135,9 @@ class AppointmentController extends Controller
         }
 
         if ($query->exists()) {
-            abort(
-                422,
-                'This time slot is already occupied by another appointment.'
-            );
+            throw ValidationException::withMessages([
+                'start_at' => 'This time slot is already occupied by another appointment.',
+            ]);
         }
     }
 }

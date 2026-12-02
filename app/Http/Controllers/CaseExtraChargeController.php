@@ -40,6 +40,7 @@ class CaseExtraChargeController extends Controller
 
         return Inertia::render('CaseExtraCharges/Index', [
             'extraCharges' => $extraCharges,
+            'dentalCases' => $this->getDentalCases(),
             'filters' => [
                 'search' => $search,
             ],
@@ -66,7 +67,7 @@ class CaseExtraChargeController extends Controller
         $extraCharge = CaseExtraCharge::create($validated);
 
         return redirect()
-            ->route('case-extra-charges.show', $extraCharge)
+            ->route('case-extra-charges.index')
             ->with('success', 'Extra charge created successfully.');
     }
 
@@ -109,7 +110,7 @@ class CaseExtraChargeController extends Controller
         $caseExtraCharge->update($validated);
 
         return redirect()
-            ->route('case-extra-charges.show', $caseExtraCharge)
+            ->route('case-extra-charges.index')
             ->with('success', 'Extra charge updated successfully.');
     }
 

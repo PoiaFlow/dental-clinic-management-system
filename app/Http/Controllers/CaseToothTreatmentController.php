@@ -46,6 +46,8 @@ class CaseToothTreatmentController extends Controller
 
         return Inertia::render('CaseToothTreatments/Index', [
             'toothTreatments' => $toothTreatments,
+            'dentalCases' => $this->getDentalCases(),
+            'treatmentTypes' => $this->getTreatmentTypes(),
             'filters' => [
                 'search' => $search,
             ],
@@ -74,7 +76,7 @@ class CaseToothTreatmentController extends Controller
         $toothTreatment = CaseToothTreatment::create($validated);
 
         return redirect()
-            ->route('case-tooth-treatments.show', $toothTreatment)
+            ->route('case-tooth-treatments.index')
             ->with('success', 'Tooth treatment created successfully.');
     }
 
@@ -123,7 +125,7 @@ class CaseToothTreatmentController extends Controller
         $caseToothTreatment->update($validated);
 
         return redirect()
-            ->route('case-tooth-treatments.show', $caseToothTreatment)
+            ->route('case-tooth-treatments.index')
             ->with('success', 'Tooth treatment updated successfully.');
     }
 
