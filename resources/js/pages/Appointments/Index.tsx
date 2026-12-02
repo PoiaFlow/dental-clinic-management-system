@@ -13,7 +13,7 @@ import {
 } from 'lucide-react';
 
 import ConfirmDelete from '../../components/ConfirmDelete';
-import { dateTimeLocal, formatDateTime } from '../../lib/format';
+import { formatDateTime } from '../../lib/format';
 import Create from './Create';
 import Edit from './Edit';
 import Show from './Show';
@@ -79,8 +79,8 @@ export default function Index({ appointments, patients, filters }: IndexProps) {
     );
     const items = list.rows.map((appointment) => ({
         ...appointment,
-        starts_at: dateTimeLocal(appointment.start_at),
-        ends_at: dateTimeLocal(appointment.end_at),
+        starts_at: appointment.start_at.slice(0, 16),
+        ends_at: appointment.end_at.slice(0, 16),
         status: statusLabels[appointment.status] ?? appointment.status,
     }));
     const search = list.search;
