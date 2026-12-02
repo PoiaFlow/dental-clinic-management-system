@@ -1,5 +1,6 @@
 // src/pages/DentalCases/Form.tsx
 import { useState, type ChangeEvent, type FormEvent } from 'react';
+import SearchableSelect from '@/components/SearchableSelect';
 
 interface Patient {
     id: number | string;
@@ -104,21 +105,29 @@ export default function Form({
                         Patient <span className="text-red-500">*</span>
                     </label>
 
-                    <select
+                    <SearchableSelect
                         id="patient_id"
-                        name="patient_id"
                         value={data.patient_id}
-                        onChange={set}
+                        options={patients.map((patient) => ({
+                            value: patient.id,
+                            label: `${patient.first_name} ${patient.last_name ?? ''}`.trim(),
+                            searchText: String(patient.id),
+                        }))}
+                        onValueChange={(patientId) => {
+                            setData((current) => ({
+                                ...current,
+                                patient_id: patientId,
+                            }));
+                            setErrors((current) => ({
+                                ...current,
+                                patient_id: undefined,
+                            }));
+                        }}
+                        placeholder="Select patient…"
+                        searchPlaceholder="Search patients…"
+                        ariaLabel="Patient"
                         className={`field ${errors.patient_id ? 'field-error' : ''}`}
-                    >
-                        <option value="">Select patient…</option>
-
-                        {patients.map((p) => (
-                            <option key={p.id} value={p.id}>
-                                {p.first_name} {p.last_name ?? ''}
-                            </option>
-                        ))}
-                    </select>
+                    />
 
                     {errors.patient_id && (
                         <p className="mt-1 text-xs text-red-500">

@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent, ReactNode } from 'react';
+import SearchableSelect from '@/components/SearchableSelect';
 import Modal from '../../components/Modal';
 import { nowForInput } from '../../lib/format';
 
@@ -121,21 +122,29 @@ export default function Create({ caseOptions, onSave, onClose }: CreateProps) {
                         <Req />
                     </label>
 
-                    <select
+                    <SearchableSelect
                         id="dental_case_id"
-                        name="dental_case_id"
                         value={data.dental_case_id}
-                        onChange={set}
+                        options={caseOptions.map((option) => ({
+                            value: String(option.id),
+                            label: option.label,
+                            searchText: String(option.id),
+                        }))}
+                        onValueChange={(dentalCaseId) => {
+                            setData((current) => ({
+                                ...current,
+                                dental_case_id: dentalCaseId,
+                            }));
+                            setErrors((current) => ({
+                                ...current,
+                                dental_case_id: undefined,
+                            }));
+                        }}
+                        placeholder="Select case…"
+                        searchPlaceholder="Search cases or patients…"
+                        ariaLabel="Dental Case"
                         className={cls('dental_case_id')}
-                    >
-                        <option value="">Select case…</option>
-
-                        {caseOptions.map((c) => (
-                            <option key={c.id} value={c.id}>
-                                {c.label}
-                            </option>
-                        ))}
-                    </select>
+                    />
 
                     <Err name="dental_case_id" errors={errors} />
                 </div>
@@ -168,21 +177,24 @@ export default function Create({ caseOptions, onSave, onClose }: CreateProps) {
                             Payment Method
                         </label>
 
-                        <select
+                        <SearchableSelect
                             id="method"
-                            name="method"
                             value={data.method}
-                            onChange={set}
+                            options={[
+                                { value: '', label: 'Select…' },
+                                ...METHODS.map((method) => ({
+                                    value: method,
+                                    label: method,
+                                })),
+                            ]}
+                            onValueChange={(method) =>
+                                setData((current) => ({ ...current, method }))
+                            }
+                            placeholder="Select…"
+                            searchPlaceholder="Search payment methods…"
+                            ariaLabel="Payment Method"
                             className="field"
-                        >
-                            <option value="">Select…</option>
-
-                            {METHODS.map((m) => (
-                                <option key={m} value={m}>
-                                    {m}
-                                </option>
-                            ))}
-                        </select>
+                        />
                     </div>
                 </div>
 

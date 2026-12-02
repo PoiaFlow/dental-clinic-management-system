@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
+import SearchableSelect from '@/components/SearchableSelect';
 import { formatMoney } from '../../lib/format';
 
 interface CaseOption {
@@ -153,21 +154,29 @@ export default function Form({
                     <Req />
                 </label>
 
-                <select
+                <SearchableSelect
                     id="dental_case_id"
-                    name="dental_case_id"
                     value={data.dental_case_id}
-                    onChange={set}
+                    options={caseOptions.map((option) => ({
+                        value: String(option.id),
+                        label: option.label,
+                        searchText: String(option.id),
+                    }))}
+                    onValueChange={(dentalCaseId) => {
+                        setData((current) => ({
+                            ...current,
+                            dental_case_id: dentalCaseId,
+                        }));
+                        setErrors((current) => ({
+                            ...current,
+                            dental_case_id: undefined,
+                        }));
+                    }}
+                    placeholder="Select case…"
+                    searchPlaceholder="Search cases or patients…"
+                    ariaLabel="Dental Case"
                     className={cls('dental_case_id')}
-                >
-                    <option value="">Select case…</option>
-
-                    {caseOptions.map((c) => (
-                        <option key={c.id} value={c.id}>
-                            {c.label}
-                        </option>
-                    ))}
-                </select>
+                />
 
                 <Err name="dental_case_id" />
             </div>

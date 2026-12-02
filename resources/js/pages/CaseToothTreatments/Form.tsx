@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
+import SearchableSelect from '@/components/SearchableSelect';
 import { STATUSES } from './StatusBadge';
 
 const TEETH = Array.from({ length: 32 }, (_, i) => i + 1);
@@ -168,21 +169,29 @@ export default function Form({
                     <Req />
                 </label>
 
-                <select
+                <SearchableSelect
                     id="dental_case_id"
-                    name="dental_case_id"
                     value={data.dental_case_id}
-                    onChange={set}
+                    options={caseOptions.map((option) => ({
+                        value: option.id,
+                        label: option.label,
+                        searchText: String(option.id),
+                    }))}
+                    onValueChange={(dentalCaseId) => {
+                        setData((current) => ({
+                            ...current,
+                            dental_case_id: dentalCaseId,
+                        }));
+                        setErrors((current) => ({
+                            ...current,
+                            dental_case_id: undefined,
+                        }));
+                    }}
+                    placeholder="Select case…"
+                    searchPlaceholder="Search cases or patients…"
+                    ariaLabel="Dental Case"
                     className={cls('dental_case_id')}
-                >
-                    <option value="">Select case…</option>
-
-                    {caseOptions.map((c) => (
-                        <option key={c.id} value={c.id}>
-                            {c.label}
-                        </option>
-                    ))}
-                </select>
+                />
 
                 <Err name="dental_case_id" />
             </div>
@@ -194,21 +203,28 @@ export default function Form({
                         <Req />
                     </label>
 
-                    <select
+                    <SearchableSelect
                         id="tooth_number"
-                        name="tooth_number"
                         value={data.tooth_number}
-                        onChange={set}
+                        options={TEETH.map((tooth) => ({
+                            value: tooth,
+                            label: String(tooth),
+                        }))}
+                        onValueChange={(toothNumber) => {
+                            setData((current) => ({
+                                ...current,
+                                tooth_number: toothNumber,
+                            }));
+                            setErrors((current) => ({
+                                ...current,
+                                tooth_number: undefined,
+                            }));
+                        }}
+                        placeholder="Select tooth…"
+                        searchPlaceholder="Search tooth number…"
+                        ariaLabel="Tooth Number"
                         className={cls('tooth_number')}
-                    >
-                        <option value="">Select tooth…</option>
-
-                        {TEETH.map((n) => (
-                            <option key={n} value={n}>
-                                {n}
-                            </option>
-                        ))}
-                    </select>
+                    />
 
                     <Err name="tooth_number" />
                 </div>
@@ -219,21 +235,39 @@ export default function Form({
                         <Req />
                     </label>
 
-                    <select
+                    <SearchableSelect
                         id="treatment_type_id"
-                        name="treatment_type_id"
                         value={data.treatment_type_id}
-                        onChange={set}
+                        options={treatmentTypes.map((treatment) => ({
+                            value: treatment.id,
+                            label: treatment.name,
+                        }))}
+                        onValueChange={(treatmentTypeId) => {
+                            setData((current) => {
+                                const next = {
+                                    ...current,
+                                    treatment_type_id: treatmentTypeId,
+                                };
+                                const selected = treatmentTypes.find(
+                                    (treatment) =>
+                                        treatment.id ===
+                                        Number(treatmentTypeId),
+                                );
+                                if (selected) {
+                                    next.cost = selected.default_cost;
+                                }
+                                return next;
+                            });
+                            setErrors((current) => ({
+                                ...current,
+                                treatment_type_id: undefined,
+                            }));
+                        }}
+                        placeholder="Select treatment…"
+                        searchPlaceholder="Search treatments…"
+                        ariaLabel="Treatment Type"
                         className={cls('treatment_type_id')}
-                    >
-                        <option value="">Select treatment…</option>
-
-                        {treatmentTypes.map((t) => (
-                            <option key={t.id} value={t.id}>
-                                {t.name}
-                            </option>
-                        ))}
-                    </select>
+                    />
 
                     <Err name="treatment_type_id" />
                 </div>
@@ -288,19 +322,21 @@ export default function Form({
                         <Req />
                     </label>
 
-                    <select
+                    <SearchableSelect
                         id="status"
-                        name="status"
                         value={data.status}
-                        onChange={set}
+                        options={STATUSES.map((status) => ({
+                            value: status,
+                            label: status,
+                        }))}
+                        onValueChange={(status) =>
+                            setData((current) => ({ ...current, status }))
+                        }
+                        placeholder="Select status…"
+                        searchPlaceholder="Search statuses…"
+                        ariaLabel="Status"
                         className="field"
-                    >
-                        {STATUSES.map((s) => (
-                            <option key={s} value={s}>
-                                {s}
-                            </option>
-                        ))}
-                    </select>
+                    />
                 </div>
             </div>
 

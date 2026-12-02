@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent, ReactNode } from 'react';
+import SearchableSelect from '@/components/SearchableSelect';
 import Modal from '../../components/Modal';
 import { formatMoney, nowForInput } from '../../lib/format';
 import { METHODS, type PaymentMethod } from './Create';
@@ -190,21 +191,24 @@ export default function Refund({ payment, onSave, onClose }: RefundProps) {
                             Refund Method
                         </label>
 
-                        <select
+                        <SearchableSelect
                             id="method"
-                            name="method"
                             value={data.method}
-                            onChange={set}
+                            options={[
+                                { value: '', label: 'Select…' },
+                                ...METHODS.map((method) => ({
+                                    value: method,
+                                    label: method,
+                                })),
+                            ]}
+                            onValueChange={(method) =>
+                                setData((current) => ({ ...current, method }))
+                            }
+                            placeholder="Select…"
+                            searchPlaceholder="Search refund methods…"
+                            ariaLabel="Refund Method"
                             className="field"
-                        >
-                            <option value="">Select…</option>
-
-                            {METHODS.map((m) => (
-                                <option key={m} value={m}>
-                                    {m}
-                                </option>
-                            ))}
-                        </select>
+                        />
                     </div>
                 </div>
 

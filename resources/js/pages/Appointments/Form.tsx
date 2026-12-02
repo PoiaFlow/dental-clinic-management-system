@@ -1,6 +1,7 @@
 // src/pages/Appointments/Form.tsx
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
+import SearchableSelect from '@/components/SearchableSelect';
 import { STATUSES } from './StatusBadge';
 
 interface Patient {
@@ -141,21 +142,29 @@ export default function Form({
                     <Req />
                 </label>
 
-                <select
+                <SearchableSelect
                     id="patient_id"
-                    name="patient_id"
                     value={data.patient_id}
-                    onChange={set}
+                    options={patients.map((patient) => ({
+                        value: patient.id,
+                        label: `${patient.first_name} ${patient.last_name ?? ''}`.trim(),
+                        searchText: String(patient.id),
+                    }))}
+                    onValueChange={(patientId) => {
+                        setData((current) => ({
+                            ...current,
+                            patient_id: patientId,
+                        }));
+                        setErrors((current) => ({
+                            ...current,
+                            patient_id: undefined,
+                        }));
+                    }}
+                    placeholder="Select patient…"
+                    searchPlaceholder="Search patients…"
+                    ariaLabel="Patient"
                     className={cls('patient_id')}
-                >
-                    <option value="">Select patient…</option>
-
-                    {patients.map((p) => (
-                        <option key={p.id} value={p.id}>
-                            {p.first_name} {p.last_name ?? ''}
-                        </option>
-                    ))}
-                </select>
+                />
 
                 <Err name="patient_id" />
             </div>
@@ -205,19 +214,21 @@ export default function Form({
                     <Req />
                 </label>
 
-                <select
+                <SearchableSelect
                     id="status"
-                    name="status"
                     value={data.status}
-                    onChange={set}
+                    options={STATUSES.map((status) => ({
+                        value: status,
+                        label: status,
+                    }))}
+                    onValueChange={(status) =>
+                        setData((current) => ({ ...current, status }))
+                    }
+                    placeholder="Select status…"
+                    searchPlaceholder="Search statuses…"
+                    ariaLabel="Status"
                     className="field"
-                >
-                    {STATUSES.map((s) => (
-                        <option key={s} value={s}>
-                            {s}
-                        </option>
-                    ))}
-                </select>
+                />
             </div>
 
             <div>

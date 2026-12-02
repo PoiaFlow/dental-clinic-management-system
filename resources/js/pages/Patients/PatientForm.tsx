@@ -1,6 +1,7 @@
 // src/pages/patients/PatientForm.tsx — used for both Create and Edit
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
+import SearchableSelect from '@/components/SearchableSelect';
 import Modal from '../../components/Modal';
 
 interface PatientFormData {
@@ -93,18 +94,23 @@ export default function PatientForm({
                         <label className="field-label" htmlFor="gender">
                             Gender
                         </label>
-                        <select
+                        <SearchableSelect
                             id="gender"
-                            name="gender"
                             value={data.gender}
-                            onChange={set}
+                            options={[
+                                { value: '', label: 'Select…' },
+                                { value: 'Male', label: 'Male' },
+                                { value: 'Female', label: 'Female' },
+                                { value: 'Other', label: 'Other' },
+                            ]}
+                            onValueChange={(gender) =>
+                                setData((current) => ({ ...current, gender }))
+                            }
+                            placeholder="Select…"
+                            searchPlaceholder="Search gender…"
+                            ariaLabel="Gender"
                             className="field"
-                        >
-                            <option value="">Select…</option>
-                            <option value="Male">Male</option>
-                            <option value="Female">Female</option>
-                            <option value="Other">Other</option>
-                        </select>
+                        />
                     </div>
                     <div>
                         <label className="field-label" htmlFor="date_of_birth">
