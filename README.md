@@ -69,7 +69,7 @@ The system provides an intuitive dashboard with an overview of important clinic 
 🛠️ Technology Stack
 
 * Backend: Laravel
-* Frontend: Blade / HTML / CSS / JavaScript
+* Frontend: TypeScript
 * Styling: TailwindCSS
 * Database: MySQL
 * Development Environment: Localhost
