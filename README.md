@@ -78,6 +78,11 @@ The system provides an intuitive dashboard with an overview of important clinic 
 
 📸 Screenshots
 
+## 📸 Project Preview
+
+![YouTube Clone Preview](./public/clone1.png)
+![YouTube Clone Preview](./public/clone2.png)
+
 Dashboard
 
 ⸻
